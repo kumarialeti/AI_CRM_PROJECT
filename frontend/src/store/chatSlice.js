@@ -5,18 +5,25 @@ const API_URL = 'http://localhost:8000/api';
 
 export const sendMessage = createAsyncThunk('chat/sendMessage', async (message) => {
   const response = await axios.post(`${API_URL}/chat`, { message });
-  return { userMessage: message, aiResponse: response.data.response };
+  return { 
+    userMessage: message, 
+    aiResponse: response.data.response,
+    extractedData: response.data.extracted_data || null
+  };
 });
 
 const chatSlice = createSlice({
   name: 'chat',
   initialState: {
-    messages: [
-      { text: "Hello! I am your AI CRM Assistant. How can I help you log an interaction today?", sender: "ai" }
-    ],
+    messages: [],
     status: 'idle',
+    extractedData: null,
   },
-  reducers: {},
+  reducers: {
+    clearExtractedData: (state) => {
+      state.extractedData = null;
+    }
+  },
   extraReducers: (builder) => {
     builder
       .addCase(sendMessage.pending, (state, action) => {
@@ -27,6 +34,10 @@ const chatSlice = createSlice({
       .addCase(sendMessage.fulfilled, (state, action) => {
         state.status = 'succeeded';
         state.messages.push({ text: action.payload.aiResponse, sender: 'ai' });
+        // Store extracted data for form auto-fill
+        if (action.payload.extractedData) {
+          state.extractedData = action.payload.extractedData;
+        }
       })
       .addCase(sendMessage.rejected, (state, action) => {
         state.status = 'failed';
@@ -35,4 +46,5 @@ const chatSlice = createSlice({
   },
 });
 
+export const { clearExtractedData } = chatSlice.actions;
 export default chatSlice.reducer;

@@ -1,7 +1,7 @@
 from langchain_core.tools import tool
 from datetime import datetime
 import json
-from .. import models, database
+import models, database
 
 @tool
 def log_interaction(doctor_name: str, discussion_topic: str, medicines_discussed: str = "", notes: str = "") -> str:

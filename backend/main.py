@@ -3,8 +3,8 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from datetime import datetime
 
-from . import models, schemas, database
-from .agent.langgraph_setup import process_chat
+import models, schemas, database
+from agent.langgraph_setup import process_chat
 
 models.Base.metadata.create_all(bind=database.engine)
 
@@ -47,7 +47,10 @@ def get_interactions(db: Session = Depends(database.get_db)):
 @app.post("/api/chat", response_model=schemas.ChatResponse)
 def chat_endpoint(request: schemas.ChatRequest, db: Session = Depends(database.get_db)):
     try:
-        response_text = process_chat(request.message, db)
-        return schemas.ChatResponse(response=response_text)
+        result = process_chat(request.message, db)
+        return schemas.ChatResponse(
+            response=result["response"],
+            extracted_data=result.get("extracted_data")
+        )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
